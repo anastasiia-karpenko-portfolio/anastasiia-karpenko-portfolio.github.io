@@ -48,6 +48,15 @@ li{font-size:24px;line-height:1.5;color:var(--soft)}
 #stage>section [class$="-in"][style*="translate"]{animation-name:fadeOnlyX!important}
 @keyframes fadeOnlyX{from{opacity:0}to{opacity:1}}
 #stage img,#stage video{object-fit:cover}
+
+/* smooth reveal */
+#stage>section{transition:opacity .9s cubic-bezier(.4,0,.2,1)!important}
+#stage>section.vis .rv{animation:rvUp .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+#stage>section.vis .rvi{animation:rvImg 1.4s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+#stage>section.vis .rvb{animation:rvBg 1.6s ease-out both}
+@keyframes rvUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes rvImg{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+@keyframes rvBg{from{opacity:0}to{opacity:1}}
 a{color:inherit}
 #hud{position:fixed;right:16px;bottom:12px;font:13px Figtree,Arial,sans-serif;color:#8FA3A8;opacity:.0;transition:opacity .3s}
 body:hover #hud{opacity:.8}
@@ -59,6 +68,15 @@ body:hover #hud{opacity:.8}
 <div id="hud">← → to move · F for full screen · <span id="cnt"></span></div>
 <script>
 const S=[...document.querySelectorAll('#stage>section')];let cur=-1;
+
+S.forEach(s=>{let i=0,j=0;
+ [...s.children].forEach(el=>{if(el.tagName==='STYLE'||el.classList.contains('foot')||[...el.classList].some(c=>/-in$|-bg$/.test(c)))return;
+  const st=el.getAttribute('style')||'';const abs=/position:\s*absolute/.test(st);
+  if(abs&&(el.tagName==='IMG'||el.tagName==='VIDEO')){ if(!/transform/.test(st)) el.classList.add('rvb'); return;}
+  if(abs) return;
+  el.classList.add('rv');el.style.setProperty('--d',(250+i*140)+'ms');i++;
+  el.querySelectorAll('img').forEach(im=>{if(/transform/.test(im.getAttribute('style')||''))return;im.classList.add('rvi');im.style.setProperty('--d',(450+i*140+j*90)+'ms');j++;});
+ });});
 function fit(){const st=document.getElementById('stage'),k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`scale(${k}) translate(-50%,-50%)`;st.style.transformOrigin='0 0';st.style.left='50%';st.style.top='50%';}
 function go(i){i=Math.max(0,Math.min(S.length-1,i));if(i===cur)return;const old=S[cur];
  if(old){old.classList.remove('vis');old.querySelectorAll('video').forEach(v=>v.pause());setTimeout(()=>{if(S[cur]!==old)old.classList.remove('on')},600);}
